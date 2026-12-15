@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>CASSINO VIP</title>
+<style>
+:root{--bg1:#333;--bg2:#222;--bar:#282828;--bdr:#444;--red:#E41827;--grn:#04BE02;--gld:#FFAA09;--mut:#999}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#141414;color:#fff;display:flex;justify-content:center;min-height:100vh}
+.app{width:100%;max-width:480px;min-height:100vh;background:var(--bg2);padding-bottom:75px;position:relative;overflow-x:hidden;border-left:1px solid var(--bdr);border-right:1px solid var(--bdr)}
+#toast{position:fixed;top:-70px;left:50%;transform:translateX(-50%);background:var(--bg1);border:1px solid var(--gld);color:#fff;padding:9px 18px;border-radius:20px;font-size:12px;font-weight:bold;z-index:999;transition:top .3s}
+#toast.show{top:15px}
+.top-nav{background:linear-gradient(180deg,#FB2535,#DB1524);padding:10px 12px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:90}
+.brand{font-size:18px;font-weight:900;cursor:pointer}.brand span{color:var(--gld)}
+.wallet-box{background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25);border-radius:20px;padding:4px 5px 4px 12px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:bold}
+.btn-dep{background:var(--gld);color:#111;border:none;padding:4px 10px;border-radius:15px;font-size:11px;font-weight:800;cursor:pointer}
+.banner-box{margin:10px;height:130px;border-radius:8px;background:linear-gradient(135deg,#2b2b2b,#9e111b 60%,#E41827);border:1px solid var(--bdr);padding:15px;display:flex;flex-direction:column;justify-content:center}
+.banner-tag{background:var(--gld);color:#000;font-size:10px;font-weight:900;padding:2px 7px;border-radius:4px;width:fit-content;margin-bottom:6px}
+.banner-box h2{font-size:17px;margin-bottom:4px}.banner-box p{font-size:11px;color:#E3E3E3}
+.notice{background:var(--bar);margin:0 10px 10px;padding:6px 10px;border-radius:6px;border:1px solid var(--bdr);display:flex;align-items:center;gap:6px;font-size:11px;color:#E3E3E3;overflow:hidden}
+.notice-txt{white-space:nowrap;animation:mq 18s linear infinite}
+@keyframes mq{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}
+#record_big_win{width:100%;padding:0 10px;margin-bottom:10px;overflow:hidden}
+.winner-title{font-size:12px;color:#E3E3E3;font-weight:600;display:flex;justify-content:space-between;margin-bottom:6px}
+.scroll-wrapper{display:flex;gap:8px;width:max-content;animation:scrollX 22s linear infinite}
+.win-card{display:flex;align-items:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:6px 10px;width:165px}
+.win-icon{width:32px;height:32px;border-radius:6px;background:var(--bg1);display:flex;align-items:center;justify-content:center;font-size:17px;margin-right:8px}
+.win-info{font-size:11px}.win-val{color:#ffb740;font-weight:bold}
+@keyframes scrollX{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.lobby-split{display:flex;padding:0 10px;gap:8px;align-items:flex-start}
+.left-nav{width:66px;flex-shrink:0;display:flex;flex-direction:column;gap:6px;position:sticky;top:56px}
+.l-item{background:var(--bar);border:1px solid var(--bdr);border-radius:8px;padding:8px 4px;text-align:center;cursor:pointer;color:var(--mut)}
+.l-item span{display:block;font-size:19px;margin-bottom:2px}.l-item p{font-size:10px;font-weight:700}
+.l-item.active{background:var(--red);color:#fff;border-color:var(--red)}
+.games-area{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.g-card{background:var(--bg1);border:1px solid var(--bdr);border-radius:8px;overflow:hidden;text-align:center;cursor:pointer;position:relative}
+.g-thumb{height:76px;display:flex;align-items:center;justify-content:center;font-size:32px}
+.g-hot{position:absolute;top:4px;right:4px;background:var(--red);font-size:8px;padding:1px 4px;border-radius:3px;font-weight:bold}
+.g-name{background:var(--bar);padding:5px 3px;font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.to-top{position:fixed;bottom:66px;right:14px;background:var(--bg2);border:1px solid var(--bdr);border-radius:8px;padding:5px 10px;display:flex;align-items:center;gap:6px;cursor:pointer;z-index:85}
+.to-top-icon{width:18px;height:18px;background:var(--red);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px}
+.to-top span{color:var(--mut);font-size:11px;font-weight:bold}
+.view{display:none}.view.active{display:block}
+.panel{background:var(--bg1);margin:12px 10px;padding:16px;border-radius:10px;border:1px solid var(--bdr)}
+.inp{width:100%;padding:11px;margin:8px 0 12px;background:var(--bar);border:1px solid var(--bdr);border-radius:6px;color:#fff;font-size:14px}
+.q-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:10px}
+.q-btn{background:var(--bar);border:1px solid var(--bdr);color:#fff;padding:9px;border-radius:6px;font-weight:bold;font-size:12px;cursor:pointer}
+.btn-full{width:100%;padding:12px;border:none;border-radius:6px;font-weight:bold;font-size:13px;cursor:pointer;color:#fff}
+.btm-nav{position:fixed;bottom:0;width:100%;max-width:480px;background:var(--bar);border-top:1px solid var(--bdr);display:flex;justify-content:space-around;padding:7px 0;z-index:90}
+.b-item{display:flex;flex-direction:column;align-items:center;color:#666;font-size:10px;font-weight:600;cursor:pointer;width:20%}
+.b-item span{font-size:17px;margin-bottom:2px}.b-item.active{color:var(--red)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:200;padding:12px}
+.modal.open{display:flex}
+.m-box{background:var(--bg1);width:100%;max-width:360px;border-radius:12px;border:1px solid var(--gld);padding:16px;text-align:center}
+.screen{background:#181818;border:1px solid var(--bdr);border-radius:8px;padding:12px;margin:10px 0;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.m-cell{background:var(--bar);border:1px solid var(--bdr);height:36px;border-radius:5px;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.m-cell.open{background:rgba(4,190,2,.2);border-color:var(--grn)}
+.m-cell.boom{background:rgba(228,24,39,.35);border-color:var(--red)}
+.h-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bdr);font-size:12px}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<div class="app">
+  <header class="top-nav">
+    <div class="brand" onclick="go('home')">👑 CASSINO<span>777</span></div>
+    <div class="wallet-box">
+      <span id="bal-top">R$ 100,00</span>
+      <button class="btn-dep" onclick="go('pix')">Depósito</button>
+    </div>
+  </header>
+
+  <div id="v-home" class="view active">
+    <div class="banner-box">
+      <span class="banner-tag">DEMO OFICIAL • SALDO GRÁTIS</span>
+      <h2>Bônus de 100% no 1º PIX</h2>
+      <p>Toque em qualquer jogo à direita para jogar agora!</p>
+    </div>
+    <div class="notice"><span>📢</span><div class="notice-txt">Bem-vindo! Clique nos jogos ou use o menu lateral esquerdo.</div></div>
+    <div id="record_big_win">
+      <div class="winner-title"><span>🏆 Maiores Prêmios</span><span style="color:var(--grn)">● AO VIVO</span></div>
+      <div class="scroll-wrapper" id="win-track"></div>
+    </div>
+    <div class="lobby-split">
+      <aside class="left-nav">
+        <div class="l-item active" onclick="filt('all',this)"><span>🔥</span><p>Popular</p></div>
+        <div class="l-item" onclick="filt('slot',this)"><span>🎰</span><p>Slots</p></div>
+        <div class="l-item" onclick="filt('crash',this)"><span>✈️</span><p>Crash</p></div>
+        <div class="l-item" onclick="filt('mines',this)"><span>💣</span><p>Mines</p></div>
+      </aside>
+      <main class="games-area" id="grid"></main>
+    </div>
+  </div>
+
+  <div id="v-promo" class="view">
+    <div class="panel" style="text-align:center">
+      <h3 style="color:var(--gld);margin-bottom:8px">🎁 Convide e Ganhe</h3>
+      <p style="font-size:12px;color:#ccc;margin-bottom:12px">Ganhe R$ 20,00 por cada amigo cadastrado.</p>
+      <input class="inp" value="https://cassino777.vip" readonly style="text-align:center">
+      <button class="btn-full" style="background:var(--red)" onclick="avisar('📋 Link copiado!')">COPIAR LINK</button>
+    </div>
+  </div>
+
+  <div id="v-bonus" class="view">
+    <div class="panel" style="text-align:center">
+      <h3 style="color:var(--gld);margin-bottom:8px">💰 Baú de Recompensas</h3>
+      <p style="font-size:12px;color:#ccc;margin-bottom:14px">Resgate seu bônus diário gratuito para testar.</p>
+      <button class="btn-full" style="background:var(--grn);color:#000" onclick="bonus()">RESGATAR +R$ 25,00</button>
+    </div>
+  </div>
+
+  <div id="v-pix" class="view">
+    <div class="panel" style="text-align:center">
+      <p style="font-size:11px;color:var(--mut)">SALDO DA CONTA</p>
+      <h1 id="bal-pix" style="color:var(--grn);font-size:32px;margin:6px 0">R$ 100,00</h1>
+    </div>
+    <div class="panel">
+      <h4 style="margin-bottom:10px;font-size:14px">Recarga Rápida (PIX)</h4>
+      <div class="q-grid">
+        <button class="q-btn" onclick="document.getElementById('pix-val').value=20">R$ 20</button>
+        <button class="q-btn" onclick="document.getElementById('pix-val').value=50">R$ 50</button>
+        <button class="q-btn" onclick="document.getElementById('pix-val').value=100">R$ 100</button>
+      </div>
+      <input id="pix-val" type="number" class="inp" placeholder="Digite o valor (R$)">
+      <div style="display:flex;gap:8px">
+        <button class="btn-full" style="background:var(--grn);color:#000" onclick="mov('in')">DEPOSITAR</button>
+        <button class="btn-full" style="background:#444" onclick="mov('out')">SACAR</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="v-prof" class="view">
+    <div class="panel" style="display:flex;justify-content:space-between;align-items:center">
+      <div><h3>Usuário VIP</h3><span style="font-size:11px;color:var(--gld)">⭐ VIP 1 • Conta Demo</span></div>
+      <button class="btn-dep" onclick="go('pix')">Carteira</button>
+    </div>
+    <div class="panel">
+      <h4 style="margin-bottom:8px;font-size:13px">Histórico de Apostas e PIX</h4>
+      <div id="hist"></div>
+    </div>
+  </div>
+
+  <div id="modal" class="modal">
+    <div class="m-box">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 id="m-title" style="color:var(--gld)">Jogo</h3>
+        <span style="cursor:pointer;font-size:18px;color:var(--mut)" onclick="closeM()">✖</span>
+      </div>
+      <div id="game-area" class="screen"></div>
+      <p id="m-msg" style="font-size:12px;font-weight:bold;min-height:18px;margin-bottom:8px"></p>
+      <div class="q-grid" style="margin-bottom:4px">
+        <button class="q-btn" style="padding:6px" onclick="document.getElementById('bet').value=5">R$ 5</button>
+        <button class="q-btn" style="padding:6px" onclick="document.getElementById('bet').value=20">R$ 20</button>
+        <button class="q-btn" style="padding:6px" onclick="document.getElementById('bet').value=50">R$ 50</button>
+      </div>
+      <input id="bet" type="number" class="inp" value="5" placeholder="Valor da aposta">
+      <div id="game-controls"></div>
+    </div>
+  </div>
+
+  <div class="to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <div class="to-top-icon">▲</div><span>Topo</span>
+  </div>
+
+  <nav class="btm-nav">
+    <div id="n-home" class="b-item active" onclick="go('home')"><span>🏠</span>Início</div>
+    <div id="n-promo" class="b-item" onclick="go('promo')"><span>📣</span>Promoção</div>
+    <div id="n-bonus" class="b-item" onclick="go('bonus')"><span>🎁</span>Bônus</div>
+    <div id="n-pix" class="b-item" onclick="go('pix')"><span>💰</span>Depósito</div>
+    <div id="n-prof" class="b-item" onclick="go('prof')"><span>👤</span>Perfil</div>
+  </nav>
+</div>
+<script>
+let saldo=100,hist=new Array({d:"Bônus Inicial",v:"+ R$ 100,00",c:"#04BE02"}),timer=null,mult=1,aposta=0,bombas=new Array(),acertos=0;
+const games=new Array(
+  {n:"Fortune Tiger",c:"slot",i:"🐯",bg:"#b8292f",hot:1},
+  {n:"Fortune Dragon",c:"slot",i:"🐲",bg:"#00695c",hot:1},
+  {n:"Fortune Rabbit",c:"slot",i:"🐰",bg:"#ad1457",hot:1},
+  {n:"Aviator",c:"crash",i:"✈️",bg:"#8e1b24",hot:1},
+  {n:"Mines 5x5",c:"mines",i:"💣",bg:"#1f4e78",hot:1},
+  {n:"Fortune Ox",c:"slot",i:"🐂",bg:"#a85d12",hot:1},
+  {n:"Spaceman",c:"crash",i:"🚀",bg:"#283593",hot:0},
+  {n:"Fortune Mouse",c:"slot",i:"🐭",bg:"#6a1b9a",hot:0},
+  {n:"Diamond Mines",c:"mines",i:"💎",bg:"#00838f",hot:0}
+);
+
+function avisar(m){const t=document.getElementById('toast');t.innerText=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400);}
+function ui(){
+  const f="R$ "+saldo.toFixed(2).replace('.',',');
+  document.getElementById('bal-top').innerText=f;
+  document.getElementById('bal-pix').innerText=f;
+  document.getElementById('hist').innerHTML=hist.map(h=>'<div class="h-row"><span>'+h.d+'</span><b style="color:'+h.c+'">'+h.v+'</b></div>').join('');
+}
+function go(v){
+  document.querySelectorAll('.view').forEach(e=>e.classList.remove('active'));
+  document.getElementById('v-'+v).classList.add('active');
+  document.querySelectorAll('.b-item').forEach(e=>e.classList.remove('active'));
+  document.getElementById('n-'+v).classList.add('active');
+}
+function mov(t){
+  const v=parseFloat(document.getElementById('pix-val').value);
+  if(isNaN(v)||v<=0)return avisar("⚠️ Valor inválido.");
+  if(t==='in'){saldo+=v;hist.unshift({d:"Depósito PIX",v:"+ R$ "+v.toFixed(2),c:"#04BE02"});avisar("✅ Depósito aprovado!");}
+  else{if(saldo<v)return avisar("❌ Saldo insuficiente.");saldo-=v;hist.unshift({d:"Saque PIX",v:"- R$ "+v.toFixed(2),c:"#E41827"});avisar("💸 Saque enviado!");}
+  document.getElementById('pix-val').value='';ui();
+}
+function bonus(){saldo+=25;hist.unshift({d:"Bônus Baú",v:"+ R$ 25,00",c:"#FFAA09"});avisar("🎁 +R$ 25,00 adicionados!");ui();}
+function filt(c,el){document.querySelectorAll('.l-item').forEach(t=>t.classList.remove('active'));el.classList.add('active');render(c);}
+function render(c){
+  const list=c==='all'?games:games.filter(g=>g.c===c);
+  document.getElementById('grid').innerHTML=list.map(g=>'<div class="g-card" onclick="openM(\''+g.n+'\',\''+g.c+'\')">'+(g.hot?'<span class="g-hot">HOT</span>':'')+'<div class="g-thumb" style="background:linear-gradient(180deg,'+g.bg+',#222)">'+g.i+'</div><div class="g-name">'+g.n+'</div></div>').join('');
+}
+function initWinners(){
+  const w=new Array({u:"usr***92",v:"R$ 1.850,00",i:"🐯"},{u:"ana***14",v:"R$ 3.200,00",i:"✈️"},{u:"car***88",v:"R$ 940,00",i:"🐲"},{u:"ped***03",v:"R$ 1.120,00",i:"💣"});
+  document.getElementById('win-track').innerHTML=w.concat(w).map(x=>'<div class="win-card"><div class="win-icon">'+x.i+'</div><div class="win-info"><div>'+x.u+'</div><div class="win-val">'+x.v+'</div></div></div>').join('');
+}
+function closeM(){cancelAnimationFrame(timer);clearInterval(timer);aposta=0;document.getElementById('modal').classList.remove('open');}
+
+function openM(nome,tipo){
+  closeM();
+  document.getElementById('m-title').innerText=nome;
+  document.getElementById('m-msg').innerText='';
+  const area=document.getElementById('game-area'),ctrl=document.getElementById('game-controls');
+  if(tipo==='slot'){
+    area.innerHTML='<div id="pg-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:100%;background:linear-gradient(180deg,#6e0d18,#2b0409);padding:8px;border-radius:8px;border:2px solid #FFAA09"></div><span style="font-size:10px;color:#FFAA09;margin-top:5px">5 Linhas • 🐯 Wild • Tela Cheia 10x</span>';
+    const g=document.getElementById('pg-grid'),ini=new Array("🍊","🧧","💎","🐯","🪙","🔔","💎","🍊","🧧");
+    for(let i=0;i<9;i++) g.innerHTML+='<div id="sc-'+i+'" style="background:rgba(0,0,0,.55);border:1px solid rgba(255,170,9,.35);height:50px;border-radius:6px;font-size:26px;display:flex;align-items:center;justify-content:center">'+ini.at(i)+'</div>';
+    ctrl.innerHTML='<button id="s-btn" class="btn-full" style="background:var(--gld);color:#111" onclick="playSlot()">🔄 GIRAR AGORA</button>';
+  }else if(tipo==='crash'){
+    area.innerHTML='<div style="position:relative;width:100%;height:140px;background:#111;border-radius:6px;overflow:hidden"><canvas id="av-canvas" width="310" height="140"></canvas><div id="c-mult" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:36px;font-weight:900;color:#fff">1.00x</div></div>';
+    ctrl.innerHTML='<button id="c-btn" class="btn-full" style="background:var(--grn);color:#000" onclick="startCrash()">APOSTAR E VOAR</button>';
+  }else{
+    area.innerHTML='<div id="m-grid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;width:100%"></div>';
+    ctrl.innerHTML='<button id="m-btn" class="btn-full" style="background:var(--grn);color:#000" onclick="startMines()">INICIAR MINES (5x5)</button>';
+    drawMines(false);
+  }
+  document.getElementById('modal').classList.add('open');
+}
+
+function playSlot(){
+  const b=parseFloat(document.getElementById('bet').value);
+  if(isNaN(b)||b<=0||saldo<b)return avisar("❌ Saldo insuficiente!");
+  saldo-=b;hist.unshift({d:"Aposta Slot",v:"- R$ "+b.toFixed(2),c:"#E41827"});ui();
+  const btn=document.getElementById('s-btn');btn.disabled=true;btn.innerText="GIRANDO...";
+  const syms=new Array("🍊","🧧","🪙","🔔","💎","🐯"),mults={"🍊":1.5,"🧧":2,"🪙":3,"🔔":4,"💎":6,"🐯":10};
+  let ticks=0;
+  for(let i=0;i<9;i++){document.getElementById('sc-'+i).style.borderColor='rgba(255,170,9,.35)';document.getElementById('sc-'+i).style.background='rgba(0,0,0,.55)';}
+  timer=setInterval(()=>{
+    for(let i=0;i<9;i++){if(ticks<12||(ticks<18&&i%3!==0)||(ticks<24&&i%3===2))document.getElementById('sc-'+i).innerText=syms.at(Math.floor(Math.random()*syms.length));}
+    if(++ticks>25){
+      clearInterval(timer);btn.disabled=false;btn.innerText="🔄 GIRAR AGORA";
+      let grid=new Array();for(let i=0;i<9;i++)grid.push(document.getElementById('sc-'+i).innerText);
+      const linhas=new Array(new Array(0,1,2),new Array(3,4,5),new Array(6,7,8),new Array(0,4,8),new Array(2,4,6));
+      let total=0;
+      linhas.forEach(l=>{
+        let v=new Array(grid.at(l.at(0)),grid.at(l.at(1)),grid.at(l.at(2))),base=v.find(x=>x!=="🐯")||"🐯";
+        if(v.every(x=>x===base||x==="🐯")){total+=b*mults[base];l.forEach(idx=>{document.getElementById('sc-'+idx).style.borderColor='#04BE02';document.getElementById('sc-'+idx).style.background='rgba(4,190,2,.25)';});}
+      });
+      const msg=document.getElementById('m-msg');
+      if(total>0){
+        if(grid.every(x=>x===grid.at(0)||x==="🐯")){total*=10;msg.innerText="🔥 CARTA DO TIGRE 10x! +R$ "+total.toFixed(2);}else{msg.innerText="🎉 GANHOU! +R$ "+total.toFixed(2);}
+        saldo+=total;hist.unshift({d:"Vitória Slot",v:"+ R$ "+total.toFixed(2),c:"#04BE02"});msg.style.color="#04BE02";ui();
+      }else{msg.style.color="#999";msg.innerText="Tente novamente!";}
+    }
+  },55);
+}
+
+function startCrash(){
+  if(aposta>0){
+    cancelAnimationFrame(timer);const g=aposta*mult;saldo+=g;hist.unshift({d:"Aviator "+mult.toFixed(2)+"x",v:"+ R$ "+g.toFixed(2),c:"#04BE02"});aposta=0;ui();
+    document.getElementById('m-msg').style.color="#04BE02";document.getElementById('m-msg').innerText="💰 RETIROU "+mult.toFixed(2)+"x! +R$ "+g.toFixed(2);
+    document.getElementById('c-btn').innerText="APOSTAR E VOAR";document.getElementById('c-btn').style.background="var(--grn)";return;
+  }
+  const b=parseFloat(document.getElementById('bet').value);
+  if(isNaN(b)||b<=0||saldo<b)return avisar("❌ Saldo insuficiente!");
+  saldo-=b;hist.unshift({d:"Aposta Aviator",v:"- R$ "+b.toFixed(2),c:"#E41827"});ui();
+  aposta=b;mult=1.00;const lim=(Math.random()*4.2+1.15).toFixed(2);
+  const cvs=document.getElementById('av-canvas'),ctx=cvs.getContext('2d'),mEl=document.getElementById('c-mult'),btn=document.getElementById('c-btn');
+  mEl.style.color="#fff";btn.style.background="var(--gld)";let t=0;
+  function loop(){
+    t+=0.015;mult=1+(t*t*0.45)+(t*0.25);mEl.innerText=mult.toFixed(2)+"x";btn.innerText="RETIRAR R$ "+(aposta*mult).toFixed(2);
+    ctx.clearRect(0,0,310,140);let x=Math.min(270,20+t*60),y=Math.max(25,125-(t*t*16));
+    ctx.beginPath();ctx.moveTo(0,140);ctx.quadraticCurveTo(x*0.5,135,x,y);ctx.lineTo(x,140);ctx.closePath();ctx.fillStyle="rgba(228,24,39,0.25)";ctx.fill();
+    ctx.beginPath();ctx.moveTo(0,140);ctx.quadraticCurveTo(x*0.5,135,x,y);ctx.strokeStyle="#E41827";ctx.lineWidth=3;ctx.stroke();
+    ctx.font="22px Arial";ctx.fillText("✈️",x-10,y+6);
+    if(mult>=lim){aposta=0;mEl.style.color="#E41827";mEl.innerText="VOOU! "+mult.toFixed(2)+"x";document.getElementById('m-msg').style.color="#E41827";document.getElementById('m-msg').innerText="💥 O avião voou!";btn.innerText="APOSTAR NOVAMENTE";btn.style.background="var(--grn)";return;}
+    timer=requestAnimationFrame(loop);
+  }
+  loop();
+}
+
+function drawMines(a){const g=document.getElementById('m-grid');g.innerHTML='';for(let i=0;i<25;i++)g.innerHTML+='<div class="m-cell" onclick="clickMine('+i+',this)">'+(a?'':'🔒')+'</div>';}
+function startMines(){
+  if(aposta>0){const g=aposta*(1+(acertos*0.28));saldo+=g;hist.unshift({d:"Mines ("+acertos+"★)",v:"+ R$ "+g.toFixed(2),c:"#04BE02"});aposta=0;ui();document.getElementById('m-msg').style.color="#04BE02";document.getElementById('m-msg').innerText="✨ SACOU R$ "+g.toFixed(2)+"!";document.getElementById('m-btn').innerText="INICIAR MINES (5x5)";drawMines(false);return;}
+  const b=parseFloat(document.getElementById('bet').value);
+  if(isNaN(b)||b<=0||saldo<b)return avisar("❌ Saldo insuficiente!");
+  saldo-=b;hist.unshift({d:"Aposta Mines",v:"- R$ "+b.toFixed(2),c:"#E41827"});ui();
+  aposta=b;acertos=0;bombas=new Array();while(bombas.length<4){const r=Math.floor(Math.random()*25);if(!bombas.includes(r))bombas.push(r);}document.getElementById('m-msg').style.color="#FFAA09";document.getElementById('m-msg').innerText="25 casas • 4 bombas ocultas";document.getElementById('m-btn').innerText="SACAR R$ "+b.toFixed(2);drawMines(true);
+}
+function clickMine(i,el){
+if(aposta<=0||el.classList.contains('open'))return;
+if(bombas.includes(i)){el.classList.add('boom');el.innerText='💣';aposta=0;document.getElementById('m-msg').style.color="#E41827";document.getElementById('m-msg').innerText="💥 BOOM! Acertou uma bomba.";document.getElementById('m-btn').innerText="TENTAR NOVAMENTE";}
+else{el.classList.add('open');el.innerText='✨';acertos++;document.getElementById('m-btn').innerText="SACAR R$ "+(aposta*(1+(acertos*0.28))).toFixed(2);}
+}
+render('all');initWinners();ui();
+</script>
+</body>
+</html>
